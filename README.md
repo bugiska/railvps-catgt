@@ -1,0 +1,64 @@
+# Railway Ubuntu SSH VPS + Web Manager + WebSocket
+
+Projek ini menjalankan OpenSSH pada port dalaman 22 dan Web Manager pada port `PORT` yang ditetapkan Railway (biasanya 8080).
+
+## Penting: keselamatan dahulu
+
+Jangan deploy dengan kata laluan lalai `kopi/kapal`. Tetapkan semua variable berikut di Railway → Service → Variables dengan nilai rawak yang kuat:
+
+- `SSH_USERNAME` — nama pengguna SSH utama
+- `SSH_PASSWORD` — kata laluan SSH utama
+- `ROOT_PASSWORD` — kata laluan root
+- `ADMIN_USER` — nama pengguna Web Manager
+- `ADMIN_PASS` — kata laluan Web Manager
+
+Akses Web Manager dilindungi HTTP Basic Auth. SSH juga memerlukan pengesahan akaun SSH.
+
+## Deploy ke Railway
+
+1. Extract ZIP dan upload keseluruhan kandungan folder `railvps-main` ke GitHub.
+2. Di Railway, buat projek baharu daripada GitHub repository tersebut.
+3. Pastikan Railway menggunakan Dockerfile di root repository.
+4. Tetapkan variables keselamatan di atas.
+5. Deploy.
+6. Dalam Settings → Networking, Generate Domain untuk Web Manager.
+
+## Web Manager
+
+Buka domain HTTPS Railway yang dijana. Login menggunakan `ADMIN_USER` dan `ADMIN_PASS`.
+Fungsi pengurusan akaun SSH sedia ada dikekalkan.
+
+## SSH biasa
+
+Di Railway → Settings → Networking, tambah TCP Proxy ke port dalaman `22`.
+Gunakan domain dan port TCP Proxy yang Railway berikan:
+
+```bash
+ssh USERNAME@TCP_PROXY_HOST -p TCP_PROXY_PORT
+```
+
+## SSH melalui WebSocket (HTTP Injector)
+
+WebSocket bridge disediakan pada path berikut dan meneruskan trafik ke `127.0.0.1:22`:
+
+- `/ws`
+- `/websocket`
+- `/ssh`
+
+Contoh tetapan menggunakan domain Railway:
+
+- Host: domain Railway anda
+- Port TLS/WSS: `443`
+- SNI: domain Railway anda
+- Path: `/ws`
+- TLS: ON
+
+Untuk WS tanpa TLS, cuba port `80`, path `/ws`, TLS OFF jika konfigurasi/domain Railway anda membenarkan HTTP. Railway biasanya mengurus TLS pada edge; aplikasi tidak membuka port awam 80 atau 443 secara terus.
+
+**Nota penting:** Railway public domain biasanya menggunakan HTTPS/TLS termination dan meneruskan HTTP/WebSocket ke port aplikasi `PORT`. Oleh itu WSS awam menggunakan port 443 pada domain Railway, bukannya aplikasi mendengar terus pada 443. TCP Proxy port 22 kekal berasingan untuk SSH biasa.
+
+## Had
+
+- Port WebSocket `/ws` ialah jambatan terus ke SSH dalaman. Perlindungan login berlaku pada SSH itu sendiri.
+- Port awam, TCP Proxy, domain dan polisi trafik bergantung pada tetapan serta pelan Railway.
+- Jangan gunakan konfigurasi ini untuk mengakses rangkaian atau akaun yang bukan milik anda atau tanpa kebenaran.
