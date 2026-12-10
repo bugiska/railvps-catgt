@@ -1,6 +1,6 @@
 # Railway Ubuntu SSH VPS + Web Manager + WebSocket
 
-Projek ini menjalankan OpenSSH pada port dalaman 22 dan Web Manager pada port `PORT` yang ditetapkan Railway (biasanya 8080).
+Projek ini menjalankan OpenSSH pada port dalaman 22 dan Web Manager dan WebSocket bridge pada port dalaman `WEB_PORT` (lalai 8080). Port ini sengaja tidak menggunakan variable `PORT` automatik Railway kerana ia boleh bertembung dengan SSH port 22.
 
 ## Penting: keselamatan dahulu
 
@@ -17,13 +17,13 @@ Akses Web Manager dilindungi HTTP Basic Auth. SSH juga memerlukan pengesahan aka
 ## Deploy ke Railway
 
 1. Extract ZIP dan upload keseluruhan kandungan folder `railvps-main` ke GitHub.
-2. Di Railway, buat projek baharu daripada GitHub repository tersebut.
+2. Di Railway, kemas kini service sedia ada daripada GitHub repository tersebut (tidak perlu buat projek baharu).
 3. Pastikan Railway menggunakan Dockerfile di root repository.
 4. Tetapkan variables keselamatan di atas.
 5. Deploy.
 6. Dalam Settings → Networking, Generate Domain untuk Web Manager.
 
-## Web Manager
+## Port aplikasi\n\nBiarkan `WEB_PORT` kosong untuk menggunakan 8080. Pastikan domain HTTP Railway menghala ke port 8080. Jangan tetapkan `WEB_PORT=22`. TCP Proxy SSH kekal menghala ke port dalaman 22.\n\n## Web Manager
 
 Buka domain HTTPS Railway yang dijana. Login menggunakan `ADMIN_USER` dan `ADMIN_PASS`.
 Fungsi pengurusan akaun SSH sedia ada dikekalkan.
