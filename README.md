@@ -39,7 +39,7 @@ ssh USERNAME@TCP_PROXY_HOST -p TCP_PROXY_PORT
 
 ## SSH melalui WebSocket (HTTP Injector)
 
-WebSocket bridge disediakan pada path berikut dan meneruskan trafik ke `127.0.0.1:22`:
+WebSocket bridge disediakan dalam `webui/server.js` pada path berikut dan meneruskan trafik byte ke `127.0.0.1:22`. Skrip startup kini menyediakan akaun, mengesahkan konfigurasi `sshd`, menunggu port 22 sedia, kemudian memulakan Web Manager.
 
 - `/ws`
 - `/websocket`
@@ -53,7 +53,7 @@ Contoh tetapan menggunakan domain Railway:
 - Path: `/ws`
 - TLS: ON
 
-Untuk WS tanpa TLS, cuba port `80`, path `/ws`, TLS OFF jika konfigurasi/domain Railway anda membenarkan HTTP. Railway biasanya mengurus TLS pada edge; aplikasi tidak membuka port awam 80 atau 443 secara terus.
+Untuk WS tanpa TLS, cuba port `80`, path `/ws`, TLS OFF hanya jika domain/proxy Railway anda menerima HTTP Upgrade tanpa redirect. Jika tidak, gunakan WSS pada port `443`. Railway biasanya mengurus TLS pada edge; aplikasi tidak membuka port awam 80 atau 443 secara terus.
 
 **Nota penting:** Railway public domain biasanya menggunakan HTTPS/TLS termination dan meneruskan HTTP/WebSocket ke port aplikasi `PORT`. Oleh itu WSS awam menggunakan port 443 pada domain Railway, bukannya aplikasi mendengar terus pada 443. TCP Proxy port 22 kekal berasingan untuk SSH biasa.
 
